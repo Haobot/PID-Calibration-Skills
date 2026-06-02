@@ -1,0 +1,10 @@
+{
+  "label": [
+    "target",
+    "current",
+    "error",
+    "output"
+  ],
+  "title": "Servo Gimbal PD Tuning",
+  "width": 500
+}
