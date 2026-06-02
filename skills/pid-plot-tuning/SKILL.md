@@ -89,9 +89,3 @@ arduplot -p COM36 -b 115200 target current error output
 安全限制：<输出限幅、机械限位、是否需要停机>
 记录：<本轮应记录的指标>
 ```
-
-## Reference sources
-
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Harry.md`
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Rockets.md`
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/arduplot-Pypi.md`

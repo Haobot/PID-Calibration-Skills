@@ -87,9 +87,3 @@ python waves.py | arduplot -n -w 500 -e 10 sin cos
 ## 本项目参考示例
 
 `Src/TestMath/TestMath.ino` 已演示最小正确格式：每行输出空白分隔的 `sin cos` 两列浮点数。
-
-## Reference sources
-
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/arduplot-Pypi.md`
-- `C:/Dev/DDC/PID-Calibration-Skills/Src/TestMath/TestMath.ino`
-- `C:/Dev/DDC/PID-Calibration-Skills/docs/superpowers/specs/2026-06-02-testmath-arduplot-design.md`

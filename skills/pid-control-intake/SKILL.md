@@ -65,8 +65,3 @@ description: Use when selecting a PID, PI, or PD control strategy for Arduino or
 - `P` 负责把云台拉向目标角度。
 - `D` 负责刹车，抑制过冲和振荡。
 - `I` 只在 PD 已稳定但仍有明显静差时加入，并且必须积分限幅。
-
-## Reference sources
-
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Harry.md`
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Rockets.md`

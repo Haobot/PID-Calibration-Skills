@@ -78,8 +78,3 @@ servo.write(centerAngle - output);
 - 舵机云台先确认机械限位，避免堵转。
 - 输出方向不确定时，不要让系统高速闭环。
 - 发现 error 越控越大时，立即停止调参，回到负反馈检查。
-
-## Reference sources
-
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Harry.md`
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Rockets.md`

@@ -1,114 +1,178 @@
-# Arduino PID/PD 调参 Skills
+# Arduino PID Calibration Skills
 
-本项目提供一组面向 Arduino/ESP32 PID 参数调试的 Claude skills。默认示例是舵机云台 PD 调参，同时也覆盖位置环、速度环、电流环、温度环和串级控制等常见闭环场景。
+[简体中文](README.zh-CN.md)
 
-## 目标
+A Claude Code skill collection for Arduino and ESP32 PID/PD tuning. It helps users choose the right control loop, verify negative feedback logic, compile and upload firmware, install and run `arduplot`, and tune PID parameters from plotted serial data.
 
-这些 skills 用于帮助用户按正确顺序完成闭环控制调试：
+The default example is servo gimbal PD tuning, but the workflow also applies to position loops, speed loops, current loops, temperature control, and cascaded control systems.
+
+## Features
+
+- Select the right control strategy: position loop, speed loop, current loop, cascaded loop, PI, PD, or PID.
+- Audit PID negative feedback direction before tuning.
+- Guide Arduino Uno, Nano, Mega, ESP32, and ESP32-S3 firmware upload workflows.
+- Install and configure `arduplot` from PyPI.
+- Standardize Arduino serial output for `arduplot`.
+- Diagnose `Kp`, `Kd`, and `Ki` from plotted curves.
+- Provide servo gimbal PD examples, tuning logs, and upload checklists.
+
+## Core Workflow
 
 ```text
-理解控制目标
-→ 选择控制环和控制律
-→ 检查负反馈方向
-→ 编译上传 Arduino 固件
-→ 安装并运行 arduplot
-→ 根据曲线调 P、D、I
+Understand the control target
+→ Choose the control loop and control law
+→ Verify negative feedback direction
+→ Compile and upload Arduino firmware
+→ Install and run arduplot
+→ Tune P, D, and I from plotted curves
 ```
 
-核心原则：
+Key tuning rule:
 
 ```text
-先看方向，再调 P；
-P 定力度，D 管刹车；
-PD 足够，I 消静差；
-P 大低频晃，D 大高频抖，I 大慢慢飘。
+Check direction first, then tune P;
+P gives force, D provides braking;
+PD is often enough, I removes steady-state error;
+Large P causes low-frequency swing,
+large D causes high-frequency jitter,
+large I causes slow overshoot and windup.
 ```
 
-## Skills 列表
+## Skills
 
-| Skill | 用途 |
+| Skill | Purpose |
 |---|---|
-| `pid-control-intake` | 了解控制对象和目标，匹配位置环、速度环、电流环、串级控制或其他方案 |
-| `pid-feedback-audit` | 检查 PID/PD 负反馈极性、误差符号、输出方向和限幅 |
-| `arduino-firmware-workflow` | 指导 Arduino Uno、ESP32、ESP32-S3 等平台编译、上传和串口监视 |
-| `arduplot-setup` | 安装 arduplot，配置串口绘图命令、标签和 `plotcfg.json` |
-| `pid-plot-tuning` | 根据 arduplot 曲线诊断 Kp、Kd、Ki 是否合适 |
+| `pid-control-intake` | Understand the control target and select position, speed, current, cascaded, or other control strategies. |
+| `pid-feedback-audit` | Check PID/PD negative feedback direction, error sign, actuator direction, and output limits. |
+| `arduino-firmware-workflow` | Guide firmware compilation, upload, board selection, serial port setup, and servo library choices. |
+| `arduplot-setup` | Install `arduplot`, configure labels, `plotcfg.json`, COM ports, and serial data format. |
+| `pid-plot-tuning` | Interpret `arduplot` curves and decide whether to increase, reduce, or keep `Kp`, `Kd`, or `Ki`. |
 
-## 推荐使用顺序
-
-### 1. 明确控制方案
-
-先使用 `pid-control-intake`：
-
-- 控制对象是什么？
-- 目标量是什么？
-- 反馈量来自哪个传感器？
-- 输出控制什么执行器？
-- 是否需要零静差？
-
-舵机云台角度跟踪通常推荐：位置环 + PD。
-
-### 2. 检查负反馈
-
-再使用 `pid-feedback-audit`：
+## Repository Layout
 
 ```text
-扰动使 error 增大
-→ controller output 应推动执行器抵抗扰动
-→ current 应靠近 target
-→ error 应减小
+.
+├── README.md
+├── README.zh-CN.md
+├── ArduFlux.json
+├── Ref/
+├── Src/
+│   └── TestMath/
+│       └── TestMath.ino
+└── skills/
+    ├── pid-control-intake/
+    │   └── SKILL.md
+    ├── pid-feedback-audit/
+    │   ├── SKILL.md
+    │   └── examples/
+    ├── arduino-firmware-workflow/
+    │   ├── SKILL.md
+    │   └── templates/
+    ├── arduplot-setup/
+    │   ├── SKILL.md
+    │   └── templates/
+    └── pid-plot-tuning/
+        ├── SKILL.md
+        ├── examples/
+        └── templates/
 ```
 
-如果方向错误，先修正误差符号、输出符号或舵机映射，不要继续调 PID。
+## Quick Start
 
-### 3. 编译上传固件
+### 1. Choose the control loop
 
-使用 `arduino-firmware-workflow` 确认：
+Start with `pid-control-intake` when the control target is unclear.
 
-- 板卡：Uno、Nano、Mega、ESP32、ESP32-S3 或其他。
-- 工具链：Arduino IDE、arduino-cli、PlatformIO 或 VSCode 插件。
-- 串口端口和波特率。
-- 舵机库：`Servo.h` 或 `ESP32Servo`。
+Typical outcomes:
 
-### 4. 安装并运行 arduplot
+- Servo gimbal angle tracking: position loop, start with PD.
+- DC motor speed control: speed loop, usually PI or PID.
+- Motor current or torque control: current loop, usually PI.
+- High-inertia position control: position outer loop plus speed inner loop.
+- Temperature control: PI or PID, use D carefully.
 
-使用 `arduplot-setup` 检查或安装：
+### 2. Verify negative feedback
+
+Before tuning any parameter, use `pid-feedback-audit`.
+
+The loop must satisfy:
+
+```text
+A disturbance increases error
+→ controller output changes
+→ actuator moves current toward target
+→ error decreases
+```
+
+If the actuator pushes the system farther away from the target, stop tuning and fix the sign or actuator direction first.
+
+### 3. Upload firmware
+
+Use `arduino-firmware-workflow` to confirm:
+
+- Board: Uno, Nano, Mega, ESP32, ESP32-S3, or another board.
+- Toolchain: Arduino IDE, `arduino-cli`, PlatformIO, or a VSCode extension.
+- Serial port and baud rate.
+- Servo library: `Servo.h` for AVR boards, `ESP32Servo` for ESP32 boards.
+
+Example `arduino-cli` commands:
+
+```bash
+arduino-cli compile --fqbn <FQBN> <SKETCH_DIR>
+arduino-cli upload -p <PORT> --fqbn <FQBN> <SKETCH_DIR>
+```
+
+### 4. Install and run arduplot
+
+Check installation:
 
 ```bash
 python -m pip show arduplot
-python -m pip install --user arduplot
 arduplot --help
 ```
 
-串口绘图示例：
+Install if needed:
+
+```bash
+python -m pip install --user arduplot
+```
+
+Run a serial plot:
 
 ```powershell
 arduplot -p COM36 -b 115200 target current error output
 ```
 
-### 5. 根据曲线调参
+### 5. Tune from curves
 
-使用 `pid-plot-tuning`：
+Use `pid-plot-tuning` and follow this order:
 
-1. 确认负反馈方向。
-2. `Ki = 0`，`Kd = 0`。
-3. 从小 `Kp` 开始增大。
-4. 出现轻微低频振荡后回退 `Kp`。
-5. 增加小 `Kd` 抑制过冲。
-6. 只有稳定后仍有静差，才加入小 `Ki`。
+1. Verify negative feedback.
+2. Set `Ki = 0` and `Kd = 0`.
+3. Increase `Kp` from a small value.
+4. Back off `Kp` after slight low-frequency oscillation appears.
+5. Add a small `Kd` to reduce overshoot.
+6. Add a small `Ki` only if steady-state error remains after PD is stable.
 
-## arduplot 串口格式
+## arduplot Serial Format
 
-arduplot 需要每行空白分隔的纯数值列：
+`arduplot` expects whitespace-separated numeric columns. Labels are passed through command-line arguments or `plotcfg.json`; do not print labels in the Arduino serial stream.
+
+Correct:
 
 ```text
 90.000 87.500 2.500 1.250
 90.000 88.100 1.900 0.900
 ```
 
-不要在 Arduino 串口数据中输出标签、单位或逗号。曲线标签通过命令行或 `plotcfg.json` 提供。
+Incorrect:
 
-正确 Arduino 输出示例：
+```text
+Target:90 Current:87.5 Error:2.5 Output:1.25
+sin:-0.413,cos:-0.911
+```
+
+Arduino output example:
 
 ```cpp
 Serial.print(target, 3);
@@ -120,26 +184,38 @@ Serial.print(' ');
 Serial.println(output, 3);
 ```
 
-## 目录结构
+## Servo Gimbal PD Tuning
+
+For servo gimbals, start with PD rather than full PID:
+
+- `P` pulls the gimbal toward the target.
+- `D` brakes motion and reduces overshoot.
+- `I` should only be added for persistent steady-state error, and it must be clamped.
+
+Recommended plot columns:
 
 ```text
-skills/
-├── pid-control-intake/
-├── pid-feedback-audit/
-├── arduino-firmware-workflow/
-├── arduplot-setup/
-└── pid-plot-tuning/
+target current error output
 ```
 
-每个 skill 都包含独立的 `SKILL.md`。部分 skill 还包含：
+Recommended command:
 
-- `references/`：提炼后的参考规则。
-- `templates/`：命令或记录模板。
-- `examples/`：Arduino 示例片段。
+```powershell
+arduplot -p COM36 -b 115200 target current error output
+```
 
-## 参考资料
+## Safety Notes
 
-- `Ref/Skills-PID-Calib-Harry.md`
-- `Ref/Skills-PID-Calib-Rockets.md`
-- `Ref/arduplot-Pypi.md`
-- `Src/TestMath/TestMath.ino`
+- Always verify negative feedback before tuning.
+- Start with small gains and conservative output limits.
+- Keep servo and motor mechanisms away from hard stops.
+- Stop immediately if the error grows after control starts.
+- Do not use the Arduino Serial Monitor and `arduplot` on the same port at the same time.
+
+## Contributing
+
+Contributions are welcome. Please keep each skill focused on one responsibility, keep Arduino examples minimal, and preserve the `arduplot` numeric-only serial format.
+
+## License
+
+No license has been specified yet. Add a license file before distributing or reusing this project publicly.

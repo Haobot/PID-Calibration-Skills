@@ -71,8 +71,3 @@ arduplot -p <PORT> -b 115200 target current error output
 ## 与当前项目配置的关系
 
 `ArduFlux.json` 当前记录过 ESP32-S3、`COM36`、`115200`，但这只是当前项目状态。回复用户时必须先确认实际硬件。
-
-## Reference sources
-
-- `C:/Dev/DDC/PID-Calibration-Skills/ArduFlux.json`
-- `C:/Dev/DDC/PID-Calibration-Skills/Ref/Skills-PID-Calib-Harry.md`
